@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taller de Electricidad - Prof. Benites Hugo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #1a1a2e;
+            color: #333;
+            line-height: 1.6;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(255, 215, 0, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(255, 215, 0, 0.1) 0%, transparent 20%),
+                linear-gradient(45deg, rgba(40, 53, 147, 0.1) 0%, transparent 50%),
+                linear-gradient(135deg, rgba(255, 152, 0, 0.1) 0%, transparent 50%);
+            background-attachment: fixed;
+        }
+        
+        .electric-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.7;
+        }
+        
+        .bolt {
+            position: absolute;
+            font-size: 24px;
+            color: rgba(255, 215, 0, 0.3);
+            animation: float 6s infinite ease-in-out;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+        
+        header {
+            background: linear-gradient(135deg, rgba(26, 35, 126, 0.9), rgba(40, 53, 147, 0.9));
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 20px,
+                    rgba(255, 215, 0, 0.1) 20px,
+                    rgba(255, 215, 0, 0.1) 40px
+                );
+            z-index: 0;
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 20px;
+        }
+        
+        .intro {
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .concept-button {
+            background: linear-gradient(135deg, #283593, #1a237e);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .concept-button::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .concept-button:hover::before {
+            left: 100%;
+        }
+        
+        .concept-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .concept-button h3 {
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+            z-index: 1;
+        }
+        
+        .concept-button p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            z-index: 1;
+        }
+        
+        .content-section {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            display: none;
+            position: relative;
+            min-height: 80vh;
+        }
+        
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+        
+        .content-section h2 {
+            color: #283593;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .simulator {
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .simulator-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .simulator-btn {
+            background-color: #283593;
+            color: white;
+            border: none;
+            padding: 0.7rem 1.2rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .simulator-btn:hover {
+            background-color: #1a237e;
+        }
+        
+        .circuit-diagram {
+            width: 100%;
+            height: 200px;
+            background-color: #f0f0f0;
+            border-radius: 4px;
+            margin: 1rem 0;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .wire {
+            position: absolute;
+            height: 8px;
+            background-color: #666;
+            border-radius: 4px;
+        }
+        
+        .bulb {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #f0f0f0;
+            border: 2px solid #ccc;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .bulb.on {
+            background-color: #ffeb3b;
+            box-shadow: 0 0 20px #ffeb3b;
+        }
+        
+        .battery {
+            width: 30px;
+            height: 50px;
+            background-color: #e0e0e0;
+            border: 2px solid #999;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .switch {
+            width: 30px;
+            height: 30px;
+            background-color: #e0e0e0;
+            border: 2px solid #999;
+            border-radius: 4px;
+            position: relative;
+            z-index: 2;
+            cursor: pointer;
+        }
+        
+        .switch.on::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 15px;
+            height: 15px;
+            background-color: #4caf50;
+            border-radius: 50%;
+        }
+        
+        .color-wire {
+            width: 80px;
+            height: 30px;
+            border-radius: 4px;
+            margin: 0.5rem;
+            cursor: pointer;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+        }
+        
+        .color-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .color-feedback {
+            margin-top: 1rem;
+            font-weight: bold;
+            min-height: 24px;
+        }
+        
+        .crossword {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+            margin: 1.5rem 0;
+            max-width: 300px;
+        }
+        
+        .crossword-cell {
+            width: 50px;
+            height: 50px;
+            border: 1px solid #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            background-color: white;
+        }
+        
+        .crossword-cell input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            text-align: center;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+        }
+        
+        .memory-game {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 1.5rem 0;
+            max-width: 500px;
+        }
+        
+        .memory-card {
+            width: 100px;
+            height: 100px;
+            background-color: #283593;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+        }
+        
+        .memory-card.flipped {
+            transform: rotateY(180deg);
+        }
+        
+        .memory-card .front,
+        .memory-card .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 8px;
+        }
+        
+        .memory-card .front {
+            background-color: #283593;
+        }
+        
+        .memory-card .back {
+            background-color: white;
+            color: #333;
+            transform: rotateY(180deg);
+            border: 2px solid #283593;
+        }
+        
+        .comic-panel {
+            border: 2px solid #333;
+            padding: 1rem;
+            margin: 1rem 0;
+            background-color: white;
+            border-radius: 4px;
+        }
+        
+        .comic-text {
+            margin-top: 1rem;
+            font-style: italic;
+        }
+        
+        .activity-btn {
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 0.5rem;
+            font-size: 1rem;
+        }
+        
+        .safety-item {
+            display: flex;
+            align-items: center;
+            margin: 1rem 0;
+            padding: 1rem;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            border-left: 4px solid #283593;
+        }
+        
+        .safety-icon {
+            font-size: 2rem;
+            margin-right: 1rem;
+            color: #283593;
+        }
+        
+        .socket-diagram {
+            width: 200px;
+            height: 150px;
+            border: 2px solid #333;
+            border-radius: 10px;
+            margin: 1rem auto;
+            position: relative;
+            background-color: white;
+        }
+        
+        .schema-example {
+            width: 100%;
+            height: 200px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin: 1rem 0;
+            background-color: #f9f9f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        
+        .formula-box {
+            background-color: #f0f7ff;
+            border-left: 4px solid #283593;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+        }
+        
+        .formula {
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 0.5rem 0;
+        }
+        
+        .variable {
+            color: #d32f2f;
+            font-weight: bold;
+        }
+        
+        .unit {
+            color: #1976d2;
+            font-style: italic;
+        }
+        
+        .calculator {
+            background-color: #e8f5e9;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        
+        .calculator input {
+            padding: 0.5rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin: 0 0.5rem;
+            width: 100px;
+        }
+        
+        .calculator button {
+            background-color: #388e3c;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 0.5rem 0;
+        }
+        
+        .calculator-result {
+            margin-top: 1rem;
+            font-weight: bold;
+            padding: 0.5rem;
+            background-color: #c8e6c9;
+            border-radius: 4px;
+        }
+        
+        footer {
+            background-color: rgba(26, 35, 126, 0.9);
+            color: white;
+            text-align: center;
+            padding: 1.5rem 0;
+            margin-top: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .button-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .memory-game {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="electric-overlay" id="electricOverlay"></div>
+    
+    <header>
+        <div class="header-content">
+            <h1>Taller de Electricidad</h1>
+            <p class="subtitle">Profe. Benites Hugo - Primero Quinta</p>
+        </div>
+    </header>
+    
+    <div class="container">
+        <section class="intro">
+            <h2>Bienvenidos al Taller de Electricidad</h2>
+            <p>Explora los conceptos fundamentales de la electricidad a través de esta plataforma interactiva. Haz clic en los botones para descubrir cada tema y realizar las actividades propuestas.</p>
+        </section>
+        
+        <div class="button-grid">
+            <button class="concept-button" data-target="corriente-alterna">
+                <h3>Corriente Alterna</h3>
+                <p>Conceptos básicos sobre corriente alterna y sus aplicaciones.</p>
+            </button>
+            
+            <button class="concept-button" data-target="conceptos-ca">
+                <h3>Conceptos de CA</h3>
+                <p>Intensidad, tensión, resistencia, fórmulas y potencia en CA.</p>
+            </button>
+            
+            <button class="concept-button" data-target="portalampara">
+                <h3>Portalampara</h3>
+                <p>Concepto, tipos y aplicación práctica de portalamparas.</p>
+            </button>
+            
+            <button class="concept-button" data-target="choque-electrico">
+                <h3>Choque Eléctrico</h3>
+                <p>Riesgos eléctricos, efectos en el cuerpo y elementos de protección.</p>
+            </button>
+            
+            <button class="concept-button" data-target="tomacorriente">
+                <h3>Tomacorriente</h3>
+                <p>Concepto, dibujo y actividad sencilla sobre tomacorrientes.</p>
+            </button>
+            
+            <button class="concept-button" data-target="lampara">
+                <h3>Lámpara Incandescente</h3>
+                <p>Concepto y crucigrama de las partes de la lámpara (Crucifoco).</p>
+            </button>
+            
+            <button class="concept-button" data-target="interruptor">
+                <h3>Interruptor Simple</h3>
+                <p>Interruptor de conmutación y actividad lúdica.</p>
+            </button>
+            
+            <button class="concept-button" data-target="proteccion">
+                <h3>Protección Eléctrica</h3>
+                <p>Llave termomagnética, interruptor diferencial, puesta a tierra y fusibles.</p>
+            </button>
+            
+            <button class="concept-button" data-target="cables">
+                <h3>Cables Eléctricos</h3>
+                <p>Tipología, concepto y actividad lúdica sobre cables.</p>
+            </button>
+            
+            <button class="concept-button" data-target="esquema">
+                <h3>Esquema Eléctrico</h3>
+                <p>Funcional, multifilar, unifilar y práctica con simulador.</p>
+            </button>
+        </div>
+        
+        <!-- Sección Corriente Alterna -->
+        <section id="corriente-alterna" class="content-section">
+            <button class="close-btn">X</button>
+            <h2>Corriente Alterna</h2>
+            <p>La corriente alterna (CA) es un tipo de corriente eléctrica que cambia de dirección periódicamente. A diferencia de la corriente continua (CC), que fluye en una sola dirección, la CA invierte su dirección muchas veces por segundo.</p>
+            
+            <div class="simulator">
+                <h3>Simulador de Corriente Alterna</h3>
+                <p>Observa cómo cambia la dirección de la corriente alterna:</p>
+                <div class="simulator-controls">
+                    <button class="simulator-btn" id="start-ac">Iniciar Simulación</button>
+                    <button class="simulator-btn" id="stop-ac">Detener</button>
+                </div>
+                <div id="ac-wave" style="width: 100%; height: 150px; background-color: #f0f0f0; border-radius: 4px; margin: 1rem 0; position: relative; overflow: hidden;">
+                    <canvas id="ac-canvas" width="800" height="150"></canvas>
+                </div>
+            </div>
+            
+            <h3>Características de la Corriente Alterna</h3>
+            <ul>
+                <li>Cambia de dirección periódicamente</li>
+                <li>Se mide en Hertz (Hz) que representa los ciclos por segundo</li>
+                <li>Es la forma de electricidad más utilizada en hogares e industrias</li>
+                <li>Permite transformar fácilmente el voltaje mediante transformadores</li>
+            </ul>
+            
+            <h3>Actividad Sencilla: Identifica la CA</h3>
+            <p>Observa los siguientes objetos y determina cuáles funcionan con corriente alterna (CA) y cuáles con corriente continua (CC):</p>
+            <ul>
+                <li>Pila AA: <input type="text" id="ca1" placeholder="CA o CC"></li>
+                <li>Enchufe de pared: <input type="text" id="ca2" placeholder="CA o CC"></li>
+                <li>Batería de auto: <input type="text" id="ca3" placeholder="CA o CC"></li>
+                <li>Línea de alta tensión: <input type="text" id="ca4" placeholder="CA o CC"></li>
+            </ul>
+            <button class="activity-btn" id="check-ca">Verificar Respuestas</button>
+            <p id="ca-feedback"></p>
+        </section>
+        
+        <!-- Sección Conceptos de CA -->
+        <section id="conceptos-ca" class="content-section">
+            <button class="close-btn">X</button>
+            <h2>Conceptos Fundamentales en Corriente Alterna</h2>
+            
+            <h3>Intensidad de Corriente (I)</h3>
+            <p>La intensidad de corriente eléctrica es la cantidad de carga eléctrica que pasa por un conductor en una unidad de tiempo. En corriente alterna, la intensidad varía sinusoidalmente con el tiempo.</p>
+            
+            <div class="formula-box">
+                <p class="formula">I = V / Z</p>
+                <p>Donde:</p>
+                <ul>
+                    <li><span class="variable">I</span>: Intensidad de corriente (<span class="unit">Amperios, A</span>)</li>
+                    <li><span class="variable">V</span>: Tensión o diferencia de potencial (<span class="unit">Voltios, V</span>)</li>
+                    <li><span class="variable">Z</span>: Impedancia (<span class="unit">Ohmios, Ω</span>)</li>
+                </ul>
+            </div>
+            
+            <h3>Diferencia de Potencial o Tensión (V)</h3>
+            <p>La diferencia de potencial, también llamada tensión o voltaje, es la fuerza que impulsa a los electrones a través de un conductor. En corriente alterna, la tensión también varía sinusoidalmente.</p>
+            
+            <div class="formula-box">
+                <p class="formula">V = I × Z</p>
+                <p>Donde:</p>
+                <ul>
+                    <li><span class="variable">V</span>: Tensión (<span class="unit">Voltios, V</span>)</li>
+                    <li><span class="variable">I</span>: Intensidad de corriente (<span class="unit">Amperios, A</span>)</li>
+                    <li><span class="variable">Z</span>: Impedancia (<span class="unit">Ohmios, Ω</span>)</li>
+                </ul>
+            </div>
+            
+            <h3>Resistencia (R) e Impedancia (Z)</h3>
+            <p>En corriente alterna, la oposición al flujo de corriente se llama impedancia (Z), que incluye tanto la resistencia (R) como la reactancia (X). La reactancia puede ser inductiva (X<sub>L</sub>) o capacitiva (X<sub>C</sub>).</p>
+            
+            <div class="formula-box">
+                <p class="formula">Z = √(R² + X²)</p>
+                <p>Donde:</p>
+                <ul>
+                    <li><span class="variable">Z</span>: Impedancia (<span class="unit">Ohmios, Ω</span>)</li>
+                    <li><span class="variable">R</span>: Resistencia (<span class="unit">Ohmios, Ω</span>)</li>
+                    <li><span class="variable">X</span>: Reactancia (<span class="unit">Ohmios, Ω</span>)</li>
+                </ul>
+            </div>
+            
+            <h3>Ley de Ohm en Corriente Alterna</h3>
+            <p>La ley de Ohm se adapta para corriente alterna considerando la impedancia en lugar de solo la resistencia:</p>
+            
+            <div class="formula-box">
+                <p class="formula">V = I × Z</p>
+                <p class="formula">I = V / Z</p>
+                <p class="formula">Z = V / I</p>
+            </div>
+            
+            <h3>Caída de Tensión</h3>
+            <p>La caída de tensión es la disminución del voltaje a lo largo de un conductor debido a su resistencia. En instalaciones eléctricas, es importante calcularla para asegurar que los equipos reciban el voltaje adecuado.</p>
+            
+            <div class="formula-box">
+                <p class="formula">ΔV = I × R × L × 2</p>
+                <p>Donde:</p>
+                <ul>
+                    <li><span class="variable">ΔV</span>: Caída de tensión (<span class="unit">Voltios, V</span>)</li>
+                    <li><span class="variable">I</span>: Intensidad de corriente (<span class="unit">Amperios, A</span>)</li>
+                    <li><span class="variable">R</span>: Resistencia por unidad de longitud (<span class="unit">Ω/m</span>)</li>
+                    <li><span class="variable">L</span>: Longitud del conductor (<span class="unit">metros, m</span>)</li>
+                </ul>
+            </div>
+            
+            <h3>Potencia Real y Brillo</h3>
+            <p>En corriente alterna, existen diferentes tipos de potencia:</p>
+            <ul>
+                <li><strong>Potencia Aparente (S):</strong> Producto de la tensión por la corriente</li>
+                <li><strong>Potencia Activa o Real (P):</strong> Potencia que realmente se transforma en trabajo útil</li>
+                <li><strong>Potencia Reactiva (Q):</strong> Potencia que no produce trabajo útil pero es necesaria para el funcionamiento de algunos equipos</li>
+            </ul>
+            
+            <div class="formula-box">
+                <p class="formula">P = V × I × cos(φ)</p>
+                <p class="formula">S = V × I</p>
+                <p class="formula">Q = V × I × sen(φ)</p>
+                <p>Donde:</p>
+                <ul>
+                    <li><span class="variable">P</span>: Potencia activa (<span class="unit">Vatios, W</span>)</li>
+                    <li><span class="variable">S</span>: Potencia aparente (<span class="unit">Voltio-Amperios, VA</span>)</li>
+                    <li><span class="variable">Q</span>: Potencia reactiva (<span class="unit">Voltio-Amperios Reactivos, VAR</span>)</li>
+                    <li><span class="variable">cos(φ)</span>: Factor de potencia</li>
+                </ul>
+            </div>
+            
+            <p>El <strong>brillo</strong> de una lámpara está directamente relacionado con la <strong>potencia real</strong> que consume. A mayor potencia, mayor brillo.</p>
+            
+            <div class="calculator">
+                <h3>Calculadora de Potencia en CA</h3>
+                <p>Calcula la potencia activa, aparente y reactiva:</p>
+                
+                <div>
+                    <label>Tensión (V): </label>
+                    <input type="number" id="tension-ca" placeholder="220">
+                    <span class="unit">V</span>
+                </div>
+                
+                <div>
+                    <label>Corriente (I): </label>
+                    <input type="number" id="corriente-ca" placeholder="5">
+                    <span class="unit">A</span>
+                </div>
+                
+                <div>
+                    <label>Factor de potencia (cos φ): </label>
+                    <input type="number" id="factor-potencia" min="0" max="1" step="0.01" placeholder="0.9">
+                </div>
+                
+                <button id="calcular-potencia">Calcular Potencia</button>
+                
+                <div class="calculator-result" id="resultado-potencia"></div>
+            </div>
+            
+            <div class="calculator">
+                <h3>Calculadora de Caída de Tensión</h3>
+                <p>Calcula la caída de tensión en un conductor:</p>
+                
+                <div>
+                    <label>Corriente (I): </label>
+                    <input type="number" id="corriente-caida" placeholder="10">
+                    <span class="unit">A</span>
+                </div>
+                
+                <div>
+                    <label>Resistencia por metro (R): </label>
+                    <input type="number" id="resistencia-caida" step="0.001" placeholder="0.02">
+                    <span class="unit">Ω/m</span>
+                </div>
+                
+                <div>
+                    <label>Longitud del conductor (L): </label>
+                    <input type="number" id="longitud-caida" placeholder="50">
+                    <span class="unit">m</span>
+                </div>
+                
+                <button id="calcular-caida">Calcular Caída de Tensión</button>
+                
+                <div class="calculator-result" id="resultado-caida"></div>
+            </div>
+            
+            <h3>Actividad de Aplicación: Análisis de Circuito</h3>
+            <p>Para un circuito de CA con los siguientes parámetros:</p>
+            <ul>
+                <li>Tensión: 220V</li>
+                <li>Resistencia: 50Ω</li>
+                <li>Reactancia inductiva: 30Ω</li>
+                <li>Reactancia capacitiva: 10Ω</li>
+            </ul>
+            <p>Calcula:</p>
+            <ol>
+                <li>La impedancia total del circuito</li>
+                <li>La intensidad de corriente</li>
+                <li>La potencia aparente</li>
+                <li>La potencia activa si el factor de potencia es 0.85</li>
+            </ol>
+            
+            <div style="border: 1px solid #ccc; height: 200px; margin: 1rem 0; background-color: #f9f9f9; display: flex; justify-content: center; align-items: center;">
+                <p>Área para resolver el problema</p>
+            </div>
+        </section>
+        
+        <!-- Sección Portalampara -->
+        <section id="portalampara" class="content-section">
+            <button class="close-btn">X</button>
+            <h2>Portalampara</h2>
+            <p>Un portalampara es un dispositivo eléctrico diseñado para sostener y conectar una lámpara o bombilla a la instalación eléctrica. Proporciona la conexión eléctrica necesaria y el soporte mecánico para la lámpara.</p>
+            
+            <h3>Partes Principales de un Portalampara</h3>
+            <ul>
+                <li><strong>Base:</strong> Parte que se fija al techo o pared</li>
+                <li><strong>Cuerpo:</strong> Estructura que sostiene el portalámparas</li>
+                <li><strong>Portalámparas:</strong> Componente donde se inserta la bombilla</li>
+                <li><strong>Terminales:</strong> Puntos de conexión para los cables eléctricos</li>
+                <li><strong>Tapa o cubierta:</strong> Protección estética y de seguridad</li>
+            </ul>
+            
+            <h3>Tipos de Portalamparas</h3>
+            <ul>
+                <li><strong>Portalamparas de rosca (E27/E26):</strong> Los más comunes en hogares</li>
+                <li><strong>Portalamparas de bayoneta:</strong> Sistema de inserción y giro</li>
+                <li><strong>Portalamparas para tubos fluorescentes:</strong> Conectores especiales</li>
+                <li><strong>Portalamparas para focos halógenos:</strong> Conectores de presión</li>
+            </ul>
+            
+            <div class="simulator">
+                <h3>Actividad: Identificación de Portalamparas</h3>
+                <p>Observa los siguientes tipos de portalamparas y relaciona cada uno con su descripción:</p>
+                
+                <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0;">
+                    <div style="text-align: center; flex: 1; min-width: 150px;">
+                        <div style="width: 80px; height: 80px; background-color: #e0e0e0; border-radius: 10px; margin: 0 auto; display: flex; justify-content: center; align-items: center;">
+                            <div style="width: 40px; height: 40px; background-color: #ccc; border-radius: 50%;"></div>
+                        </div>
+                        <p>Portalamparas de rosca</p>
+                    </div>
+                    
+                    <div style="text-align: center; flex: 1; min-width: 150px;">
+                        <div style="width: 80px; height: 80px; background-color: #e0e0e0; border-radius: 10px; margin: 0 auto; display: flex; justify-content: center; align-items: center;">
+                            <div style="width: 40px; height: 40px; background-color: #ccc; border: 2px solid #999;"></div>
+                        </div>
+                        <p>Portalamparas de bayoneta</p>
+                    </div>
+                    
+                    <div style="text-align: center; flex: 1; min-width: 150px;">
+                        <div style="width: 80px; height: 80px; background-color: #e0e0e0; border-radius: 10px; margin: 0 auto; display: flex; justify-content: center; align-items: center;">
+                            <div style="width: 60px; height: 20px; background-color: #ccc;"></div>
+                        </div>
+                        <p>Portalamparas para fluorescentes</p>
+                    </div>
+                </div>
+                
+                <div style="margin: 1rem 0;">
+                    <p><strong>1. Tipo más común en hogares, con conexión por giro:</strong></p>
+                    <input type="radio" name="portalampara1" value="rosca"> Portalamparas de rosca
+                    <input type="radio" name="portalampara1" value="bayoneta"> Portalamparas de bayoneta
+                </div>
+                
+                <div style="margin: 1rem 0;">
+                    <p><strong>2. Sistema de inserción y giro para fijación:</strong></p>
+                    <input type="radio" name="portalampara2" value="rosca"> Portalamparas de rosca
+                    <input type="radio" name="portalampara2" value="bayoneta"> Portalamparas de bayoneta
+                </div>
+                
+                <div style="margin: 1rem 0;">
+                    <p><strong>3. Utilizado para tubos largos en oficinas:</strong></p>
+                    <input type="radio" name="portalampara3" value="fluorescente"> Portalamparas para fluorescentes
+                    <input type="radio" name="portalampara3" value="halogeno"> Portalamparas para halógenos
+                </div>
+                
+                <button class="activity-btn" id="check-portalampara">Verificar Respuestas</button>
+                <p id="portalampara-feedback"></p>
+            </div>
+            
+            <h3>Actividad de Aplicación: Instalación Segura de un Portalampara</h3>
+            <p>Dibuja el esquema de conexión para instalar un portalampara de techo, incluyendo:</p>
+            <ul>
+                <li>Conexión de fase, neutro y tierra</li>
+                <li>Interruptor de control</li>
+                <li>Portalamparas correctamente conectado</li>
+                <li>Indica los colores de cables según normativa</li>
+            </ul>
+            <div style="border: 1px solid #ccc; height: 200px; margin: 1rem 0; background-color: #f9f9f9; display: flex; justify-content: center; align-items: center;">
+                <p>Área para dibujar tu esquema de instalación</p>
+            </div>
+            
+            <h3>Consejos de Seguridad</h3>
+            <ul>
+                <li>Siempre desconectar la electricidad antes de instalar o reparar un portalampara</li>
+                <li>Verificar que la potencia de la lámpara no supere la capacidad del portalampara</li>
+                <li>Utilizar herramientas aisladas para trabajos eléctricos</li>
+                <li>Asegurar que todas las conexiones estén bien ajustadas</li>
+            </ul>
+        </section>
+        
+        <!-- Las demás secciones se mantienen igual -->
+        <!-- Sección Choque Eléctrico -->
+        <section id="choque-electrico" class="content-section">
+            <button class="close-btn">X</button>
+            <h2>Choque Eléctrico y Riesgos Eléctricos</h2>
+            <p>Un choque eléctrico ocurre cuando una corriente eléctrica pasa a través del cuerpo humano. La gravedad del choque depende de varios factores como el voltaje, la intensidad de corriente, el camino que sigue la corriente a través del cuerpo y el tiempo de exposición.</p>
+            
+            <h3>Efectos de la Corriente en el Cuerpo Humano</h3>
+            <ul>
+                <li><strong>1-5 mA:</strong> Sensación de hormigueo</li>
+                <li><strong>5-10 mA:</strong> Contracciones musculares, dificultad para soltar el conductor</li>
+                <li><strong>10-20 mA:</strong> Contracciones musculares intensas, dificultad respiratoria</li>
+                <li><strong>20-50 mA:</strong> Paro respiratorio, quemaduras</li>
+                <li><strong>50-100 mA:</strong> Fibrilación ventricular, posible muerte</li>
+                <li><strong>>100 mA:</strong> Quemaduras graves, paro cardíaco, muerte</li>
+            </ul>
+            
+            <h3>Sobrecarga y Cortocircuito</h3>
+            <p><strong>Sobrecarga:</strong> Ocurre cuando un circuito transporta más corriente de la que está diseñado para soportar, lo que puede causar calentamiento excesivo y riesgo de incendio.</p>
+            <p><strong>Cortocircuito:</strong> Sucede cuando dos conductores con diferencia de potencial entran en contacto directo, generando una corriente muy alta que puede dañar los equipos y causar incendios.</p>
+            
+            <h3>Elementos de Protección</h3>
+            <div class="safety-item">
+                <div class="safety-icon">⚡</div>
+                <div>
+                    <h4>Fusibles</h4>
+                    <p>Se funden cuando la corriente supera un valor determinado, interrumpiendo el circuito</p>
+                </div>
+            </div>
+            
+            <div class="safety-item">
+                <div class="safety-icon">🔌</div>
+                <div>
+                    <h4>Interruptores automáticos</h4>
+                    <p>Desconectan el circuito cuando detectan sobrecarga o cortocircuito</p>
+                </div>
+            </div>
+            
+            <div class="safety-item">
+                <div class="safety-icon">🛡️</div>
+                <div>
+                    <h4>Interruptores diferenciales</h4>
+                    <p>Detectan fugas de corriente a tierra y desconectan el circuito</p>
+                </div>
+            </div>
+            
+            <div class="safety-item">
+                <div class="safety-icon">🌍</div>
+                <div>
+                    <h4>Puesta a tierra</h4>
+                    <p>Sistema de seguridad que deriva las corrientes de fuga a tierra</p>
+                </div>
+            </div>
+            
+            <h3>Actividad: Crear un Cómic sobre Accidentes Eléctricos</h3>
+            <p><strong>Consigna:</strong> Elabora un cómic que narre una historia sobre un accidente eléctrico y sus consecuencias. Incluye al menos 3 viñetas con diálogos y dibujos.</p>
+            
+            <div class="comic-panel">
+                <h4>Ejemplo de Viñeta</h4>
+                <div style="border: 1px solid #333; height: 150px; background-color: #f9f9f9; display: flex; justify-content: center; align-items: center;">
+                    [Aquí iría tu dibujo sobre un accidente eléctrico]
+                </div>
+                <div class="comic-text">
+                    <p><strong>Personaje 1:</strong> ¡Cuidado con ese cable pelado!</p>
+                    <p><strong>Personaje 2:</strong> ¡Ay! Recibí una descarga...</p>
+                </div>
+            </div>
+            
+            <h3>Actividad de Aplicación: Identifica Riesgos</h3>
+            <p>Observa las siguientes situaciones y marca cuáles representan riesgos eléctricos:</p>
+            <ul>
+                <li><input type="checkbox" id="risk1"> <label for="risk1">Usar un electrodoméstico con las manos mojadas</label></li>
+                <li><input type="checkbox" id="risk2"> <label for="risk2">Conectar muchos aparatos en una misma toma</label></li>
+                <li><input type="checkbox" id="risk3"> <label for="risk3">Reparar un enchufe sin desconectar la electricidad</label></li>
+                <li><input type="checkbox" id="risk4"> <label for="risk4">Usar cables en buen estado</label></li>
+            </ul>
+            <button class="activity-btn" id="check-risks">Verificar Respuestas</button>
+            <p id="risk-feedback"></p>
+        </section>
+        
+        <!-- Sección Tomacorriente -->
+        <section id="tomacorriente" class="content-section">
+            <button class="close-btn">X</button>
+            <h2>Tomacorriente</h2>
+            <p>Un tomacorriente, también conocido como enchufe o toma de corriente, es un dispositivo que permite conectar aparatos eléctricos a la red de suministro eléctrico.</p>
+            
+            <h3>Partes de un Tomacorriente</h3>
+            <ul>
+                <li><strong>Caja:</strong> Contenedor que aloja las partes internas</li>
+                <li><strong>Contactos:</strong> Partes metálicas que hacen conexión con el enchufe</li>
+                <li><strong>Terminales:</strong> Puntos donde se conectan los cables</li>
+                <li><strong>Tapa:</strong> Cubierta protectora</li>
+            </ul>
+            
+            <div class="socket-diagram">
+                <div style="position: absolute; top: 30px; left: 60px; width: 80px; height: 90px; background-color: #f0f0f0; border-radius: 5px;"></div>
+                <div style="position: absolute; top: 50px; left: 75px; width: 15px; height: 50px; background-color: #666; border-radius: 2px;"></div>
+                <div style="position: absolute; top: 50px; left: 110px; width: 15px; height: 50px; background-color: #666; border-radius: 2px;"></div>
+                <div style="position: absolute; top: 60px; left: 90px; width: 20px; height: 10px; background-color: #666; border-radius: 2px;"></div>
+            </div>
+            <p style="text-align: center;"><em>Dibujo esquemático de un tomacorriente</em></p>
+            
+            <h3>Actividad Sencilla</h3>
+            <p><strong>Identifica los tomacorrientes en tu hogar:</strong> Haz un recorrido por tu casa y cuenta cuántos tomacorrientes hay en cada habitación. Anota tus observaciones:</p>
+            <ul>
+                <li>¿En qué habitación hay más tomacorrientes?</li>
+                <li>¿Hay tomacorrientes cerca de fuentes de agua (cocina, baño)?</li>
+                <li>¿Todos los tomacorrientes están en buen estado?</li>
+            </ul>
+            
+            <h3>Actividad de Aplicación: Diseña un Tomacorriente Seguro</h3>
+            <p>Dibuja un tomacorriente que incluya elementos de seguridad como:</p>
+            <ul>
+                <li>Orificios de diferentes tamaños para fase y neutro</li>
+                <li>Protección para niños</li>
+                <li>Indicador luminoso de funcionamiento</li>
+                <li>Interruptor individual</li>
+            </ul>
+            <div style="border: 1px solid #ccc; height: 200px; margin: 1rem 0; background-color: #f9f9f9; display: flex; justify-content: center; align-items: center;">
+                <p>Área para diseñar tu tomacorriente seguro</p>
+            </div>
+        </section>
+        
+        <!-- Sección Lámpara Incandescente -->
+        <section id="lampara" class="content-section">
+            <button class="close-btn">X</button>
+            <h2>Lámpara Incandescente</h2>
+            <p>La lámpara incandescente es un dispositivo que produce luz mediante el calentamiento de un filamento metálico hasta ponerlo al rojo blanco. Fue inventada por Thomas Edison en 1879.</p>
+            
+            <h3>Partes de una Lámpara Incandescente</h3>
+            <ul>
+                <li><strong>Bulbo o ampolla:</strong> Recipiente de vidrio que contiene el filamento</li>
+                <li><strong>Filamento:</strong> Hilo muy fino de tungsteno que se calienta con la corriente</li>
+                <li><strong>Base:</strong> Parte metálica que conecta la lámpara al portalámparas</li>
+                <li><strong>Gases inertes:</strong> Mezcla de gases dentro del bulbo que evita la combustión del filamento</li>
+                <li><strong>Hilos de soporte:</strong> Sostienen el filamento en su posición</li>
+            </ul>
+            
+            <h3>Crucifoco: Crucigrama de Partes de la Lámpara</h3>
+            <p>Completa el crucigrama con las partes de una lámpara incandescente según las pistas:</p>
+            
+            <div class="crossword">
+                <div class="crossword-cell"><input type="text" maxlength="1" data-cell="0"></div>
+                <div class="crossword-cell"><input type="text" maxlength="1" data-cell="1"></div>
+                <div class="crossword-cell"><input type="text" maxlength="1" data-cell="2"></div>
+                <div class="crossword-cell"><input type="text" maxlength="1" data-cell="3"></div>
+                <div class="crossword-cell"><input type="text" maxlength="1" data-cell="4"></div>
+                
+                <div class="crossword-cell"><input type="text" maxlength="1" data-cell="5"></div>
+                <div class="crossword-cell"><input type="text" maxlength="1" data-cell="6"></div>
+                <div class="crossword-cell"><input type="text" maxlength="1" data-cell="7"></div>
+                <div class="crossword-cell"><input type="text" maxlength="1" data-cell="8"></div>
+                <div class="crossword-cell"><input type="text" maxlength="1" data-cell="9"></div>
+                
+                <div class="crossword-cell"><input type="text" maxlength="1" data-cell="10"></div>
+                <div class="crossword-cell"><input type="text" maxlength="1" data-cell="11"></div>
+                <div class="crossword-cell"><input type="text" maxlength="1" data-cell="12"></div>
+                <div class="crossword-cell"><input type="text" maxlength="1" data-cell="13"></div>
+                <div class="crossword-cell"><input type="text" maxlength="1" data-cell="14"></div>
+                
+                <div class="crossword-cell"><input type="text" maxlength="1" data-cell="15"></div>
+                <div class="crossword-cell"><input type="text" maxlength="1" data-cell="16"></div>
+                <div class="crossword-cell"><input type="text" maxlength="1" data-cell="17"></div>
+                <div class="crossword-cell"><input type="text" maxlength="1" data-cell="18"></div>
+                <div class="crossword-cell"><input type="text" maxlength="1" data-cell="19"></div>
+                
+                <div class="crossword-cell"><input type="text" maxlength="1" data-cell="20"></div>
+                <div class="crossword-cell"><input type="text" maxlength="1" data-cell="21"></div>
+                <div class="crossword-cell"><input type="text" maxlength="1" data-cell="22"></div>
+                <div class="crossword-cell"><input type="text" maxlength="1" data-cell="23"></div>
+                <div class="crossword-cell"><input type="text" maxlength="1" data-cell="24"></div>
+            </div>
+            
+            <div style="margin-top: 1.5rem;">
+                <h4>Pistas Horizontales:</h4>
+                <ol>
+                    <li>Parte que se calienta y produce luz (9 letras)</li>
+                    <li>Recipiente de vidrio (5 letras)</li>
+                    <li>Parte que conecta al portalámparas (4 letras)</li>
+                </ol>
+                
+                <h4>Pistas Verticales:</h4>
+                <ol>
+                    <li>Gases dentro del bulbo (7 letras)</li>
+                    <li>Sostienen el filamento (7 letras)</li>
+                </ol>
+            </div>
+            
+            <div class="simulator-controls">
+                <button class="simulator-btn" id="check-crossword">Verificar Crucigrama</button>
+                <button class="simulator-btn" id="print-crossword">Imprimir Crucigrama</button>
+            </div>
+            <p id="crossword-feedback"></p>
+        </section>
+        
+        <!-- Sección Interruptor Simple -->
+        <section id="interruptor" class="content-section">
+            <button class="close-btn">X</button>
+            <h2>Interruptor Simple y de Conmutación</h2>
+            <p>Un interruptor es un dispositivo que permite abrir o cerrar un circuito eléctrico, controlando el paso de la corriente.</p>
+            
+            <h3>Interruptor Simple</h3>
+            <p>Un interruptor simple permite controlar un punto de luz desde un solo lugar. Tiene dos posiciones: encendido (cerrado) y apagado (abierto).</p>
+            
+            <h3>Interruptor de Conmutación</h3>
+            <p>Un interruptor de conmutación permite controlar un punto de luz desde dos lugares diferentes. Se utilizan en pasillos, habitaciones grandes o escaleras.</p>
+            
+            <div class="simulator">
+                <h3>Actividad: Identifica el Tipo de Interruptor</h3>
+                <p>Observa las siguientes situaciones y determina qué tipo de interruptor se necesita:</p>
+                
+                <div style="margin: 1rem 0;">
+                    <p><strong>1. Una lámpara en el centro de una habitación que se controla desde la entrada.</strong></p>
+                    <input type="radio" name="q1" value="simple"> Interruptor simple
+                    <input type="radio" name="q1" value="conmutacion"> Interruptor de conmutación
+                </div>
+                
+                <div style="margin: 1rem 0;">
+                    <p><strong>2. Una luz en un pasillo largo que se puede encender y apagar desde ambos extremos.</strong></p>
+                    <input type="radio" name="q2" value="simple"> Interruptor simple
+                    <input type="radio" name="q2" value="conmutacion"> Interruptor de conmutación
+                </div>
+                
+                <div style="margin: 1rem 0;">
+                    <p><strong>3. Una lámpara de mesa junto a la cama.</strong></p>
+                    <input type="radio" name="q3" value="simple"> Interruptor simple
+                    <input type="radio" name="q3" value="conmutacion"> Interruptor de conmutación
+                </div>
+                
+                <button class="activity-btn" id="check-interruptor">Verificar Respuestas</button>
+                <p id="interruptor-feedback"></p>
+            </div>
+            
+            <h3>Actividad de Aplicación: Diseña un Circuito con Interruptores</h3>
+            <p>Dibuja un circuito que incluya:</p>
+            <ul>
+                <li>Una lámpara controlada por un interruptor simple</li>
+                <li>Otra lámpara controlada por interruptores de conmutación desde dos puntos</li>
+                <li>Indica con flechas el flujo de corriente cuando los interruptores están cerrados</li>
+            </ul>
+            <div style="border: 1px solid #ccc; height: 200px; margin: 1rem 0; background-color: #f9f9f9; display: flex; justify-content: center; align-items: center;">
+                <p>Área para diseñar tu circuito con interruptores</p>
+            </div>
+        </section>
+        
+        <!-- Sección Protección Eléctrica -->
+        <section id="proteccion" class="content-section">
+            <button class="close-btn">X</button>
+            <h2>Protección Eléctrica</h2>
+            <p>Los sistemas de protección eléctrica son dispositivos que protegen las instalaciones y a las personas de los riesgos asociados con la electricidad.</p>
+            
+            <h3>Llave Termomagnética</h3>
+            <p>Dispositivo que protege contra sobrecargas y cortocircuitos. Consta de dos mecanismos de protección:</p>
+            <ul>
+                <li><strong>Protección térmica:</strong> Actúa con retardo ante sobrecargas</li>
+                <li><strong>Protección magnética:</strong> Actúa instantáneamente ante cortocircuitos</li>
+            </ul>
+            
+            <h3>Interruptor Diferencial</h3>
+            <p>Dispositivo que detecta fugas de corriente a tierra y desconecta el circuito para proteger contra contactos indirectos.</p>
+            
+            <h3>Puesta a Tierra</h3>
+            <p>Sistema de conexión a tierra que permite derivar las corrientes de fuga, protegiendo a las personas y los equipos.</p>
+            
+            <h3>Fusible</h3>
+            <p>Dispositivo de protección que se funde cuando la corriente supera un valor determinado, interrumpiendo el circuito.</p>
+            
+            <div class="simulator">
+                <h3>Actividad Lúdica: ¿Qué Elemento de Protección Falta?</h3>
+                <p>Observa el siguiente diagrama de una instalación eléctrica doméstica e identifica qué elemento de protección falta:</p>
+                
+                <div style="border: 1px solid #ccc; padding: 1rem; border-radius: 4px; background-color: #f9f9f9;">
+                    <div style="display: flex; justify-content: space-around; flex-wrap: wrap;">
+                        <div style="text-align: center; margin: 0.5rem;">
+                            <div style="width: 60px; height: 30px; background-color: #e0e0e0; border: 1px solid #999; margin: 0 auto;"></div>
+                            <p>Llave termomagnética</p>
+                        </div>
+                        <div style="text-align: center; margin: 0.5rem;">
+                            <div style="width: 60px; height: 30px; background-color: #e0e0e0; border: 1px solid #999; margin: 0 auto;"></div>
+                            <p>Interruptor diferencial</p>
+                        </div>
+                        <div style="text-align: center; margin: 0.5rem;">
+                            <div style="width: 30px; height: 50px; background-color: #e0e0e0; border: 1px solid #999; margin: 0 auto;"></div>
+                            <p>Puesta a tierra</p>
+                        </div>
+                    </div>
+                    <p style="margin-top: 1rem; text-align: center;">¿Qué elemento de protección falta en esta instalación?</p>
+                    
+                    <div style="display: flex; justify-content: center; gap: 1rem; margin-top: 1rem;">
+                        <button class="simulator-btn" data-answer="fusible">Fusible</button>
+                        <button class="simulator-btn" data-answer="otro">Otro dispositivo</button>
+                    </div>
+                    <p id="protection-feedback" style="text-align: center; margin-top: 1rem;"></p>
+                </div>
+            </div>
+            
+            <h3>Actividad de Aplicación: Diseña un Cuadro de Protección</h3>
+            <p>Dibuja un cuadro eléctrico que incluya todos los elementos de protección necesarios para una vivienda:</p>
+            <ul>
+                <li>Interruptor general</li>
+                <li>Interruptor diferencial</li>
+                <li>Varias llaves termomagnéticas para diferentes circuitos</li>
+                <li>Conexión a tierra</li>
+            </ul>
+            <div style="border: 1px solid #ccc; height: 200px; margin: 1rem 0; background-color: #f9f9f9; display: flex; justify-content: center; align-items: center;">
+                <p>Área para diseñar tu cuadro de protección</p>
+            </div>
+        </section>
+        
+        <!-- Sección Cables Eléctricos -->
+        <section id="cables" class="content-section">
+            <button class="close-btn">X</button>
+            <h2>Cables Eléctricos</h2>
+            <p>Los cables eléctricos son conductores utilizados para transportar la energía eléctrica desde la fuente hasta los puntos de consumo.</p>
+            
+            <h3>Tipología de Cables</h3>
+            <ul>
+                <li><strong>Cable unipolar:</strong> Un solo conductor aislado</li>
+                <li><strong>Cable multipolar:</strong> Varios conductores aislados agrupados</li>
+                <li><strong>Cable flexible:</strong> Formado por muchos hilos finos, ideal para conexiones móviles</li>
+                <li><strong>Cable rígido:</strong> Formado por un solo hilo o pocos hilos gruesos</li>
+            </ul>
+            
+            <h3>Partes de un Cable</h3>
+            <ul>
+                <li><strong>Conductor:</strong> Parte metálica que transporta la corriente</li>
+                <li><strong>Aislante:</strong> Material que recubre el conductor para evitar contactos</li>
+                <li><strong>Cubierta:</strong> Protección externa contra agentes externos</li>
+            </ul>
+            
+            <div class="simulator">
+                <h3>Juego de Memoria: Tipos de Cables</h3>
+                <p>Encuentra las parejas de cables y sus características:</p>
+                
+                <div class="memory-game" id="memory-game">
+                    <!-- Las cartas se generarán con JavaScript -->
+                </div>
+                
+                <p id="memory-feedback"></p>
+                <button class="activity-btn" id="reset-memory">Reiniciar Juego</button>
+            </div>
+            
+            <h3>Actividad de Aplicación: Selecciona el Cable Adecuado</h3>
+            <p>Para cada situación, indica qué tipo de cable sería más apropiado:</p>
+            <ul>
+                <li>Instalación eléctrica empotrada en una pared: 
+                    <select id="cable1">
+                        <option value="">Selecciona...</option>
+                        <option value="unipolar">Unipolar</option>
+                        <option value="multipolar">Multipolar</option>
+                        <option value="flexible">Flexible</option>
+                    </select>
+                </li>
+                <li>Cable para una herramienta eléctrica portátil: 
+                    <select id="cable2">
+                        <option value="">Selecciona...</option>
+                        <option value="unipolar">Unipolar</option>
+                        <option value="multipolar">Multipolar</option>
+                        <option value="flexible">Flexible</option>
+                    </select>
+                </li>
+                <li>Conexión para un motor trifásico: 
+                    <select id="cable3">
+                        <option value="">Selecciona...</option>
+                        <option value="unipolar">Unipolar</option>
+                        <option value="multipolar">Multipolar</option>
+                        <option value="flexible">Flexible</option>
+                    </select>
+                </li>
+            </ul>
+            <button class="activity-btn" id="check-cables">Verificar Respuestas</button>
+            <p id="cables-feedback"></p>
+        </section>
+        
+        <!-- Sección Esquema Eléctrico -->
+        <section id="esquema" class="content-section">
+            <button class="close-btn">X</button>
+            <h2>Esquema Eléctrico</h2>
+            <p>Un esquema eléctrico es una representación gráfica de una instalación eléctrica, que muestra los componentes y sus conexiones.</p>
+            
+            <h3>Tipos de Esquemas Eléctricos</h3>
+            <ul>
+                <li><strong>Esquema funcional:</strong> Muestra el funcionamiento del circuito sin detalles de instalación</li>
+                <li><strong>Esquema multifilar:</strong> Representa todos los conductores y conexiones de forma detallada</li>
+                <li><strong>Esquema unifilar:</strong> Simplifica la representación usando una sola línea para varios conductores</li>
+            </ul>
+            
+            <div class="schema-example">
+                <h4>Ejemplo de Esquema Unifilar</h4>
+                <div style="display: flex; align-items: center; margin: 1rem;">
+                    <div style="width: 30px; height: 2px; background-color: #000; margin: 0 10px;"></div>
+                    <span>Línea que representa fase, neutro y tierra</span>
+                </div>
+                <div style="display: flex; align-items: center; margin: 1rem;">
+                    <div style="width: 20px; height: 20px; border: 2px solid #000; border-radius: 50%; margin: 0 10px;"></div>
+                    <span>Símbolo de lámpara</span>
+                </div>
+                <div style="display: flex; align-items: center; margin: 1rem;">
+                    <div style="width: 20px; height: 10px; background-color: #000; margin: 0 10px;"></div>
+                    <span>Símbolo de interruptor</span>
+                </div>
+            </div>
+            
+            <div class="simulator">
+                <h3>Práctica con Simulador: Crea tu Esquema Eléctrico</h3>
+                <p>Arrastra los elementos para crear un esquema eléctrico básico:</p>
+                
+                <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+                    <div style="flex: 1; min-width: 200px;">
+                        <h4>Elementos Disponibles</h4>
+                        <div class="schema-element" data-type="battery" style="padding: 0.5rem; border: 1px solid #ccc; margin-bottom: 0.5rem; cursor: move; background-color: white;">
+                            Batería
+                        </div>
+                        <div class="schema-element" data-type="switch" style="padding: 0.5rem; border: 1px solid #ccc; margin-bottom: 0.5rem; cursor: move; background-color: white;">
+                            Interruptor
+                        </div>
+                        <div class="schema-element" data-type="bulb" style="padding: 0.5rem; border: 1px solid #ccc; margin-bottom: 0.5rem; cursor: move; background-color: white;">
+                            Lámpara
+                        </div>
+                        <div class="schema-element" data-type="resistor" style="padding: 0.5rem; border: 1px solid #ccc; margin-bottom: 0.5rem; cursor: move; background-color: white;">
+                            Resistencia
+                        </div>
+                    </div>
+                    
+                    <div style="flex: 2; min-width: 300px;">
+                        <h4>Área de Diseño</h4>
+                        <div id="schema-area" style="border: 2px dashed #ccc; min-height: 300px; padding: 1rem; background-color: #f9f9f9;">
+                            <p>Arrastra aquí los elementos para crear tu esquema</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 1rem;">
+                    <button class="simulator-btn" id="test-schema">Probar Esquema</button>
+                    <button class="simulator-btn" id="clear-schema">Limpiar</button>
+                </div>
+            </div>
+            
+            <h3>Actividad de Aplicación: Dibuja un Esquema Unifilar</h3>
+            <p>Crea un esquema unifilar para una habitación que incluya:</p>
+            <ul>
+                <li>Una lámpara central controlada por un interruptor</li>
+                <li>Dos tomacorrientes</li>
+                <li>Una llave termomagnética para el circuito</li>
+                <li>Conexión a tierra</li>
+            </ul>
+            <div style="border: 1px solid #ccc; height: 200px; margin: 1rem 0; background-color: #f9f9f9; display: flex; justify-content: center; align-items: center;">
+                <p>Área para dibujar tu esquema unifilar</p>
+            </div>
+        </section>
+    </div>
+    
+    <footer>
+        <p>Taller de Electricidad - Prof. Benites Hugo - Primero Quinta</p>
+        <p>© 2023 - Todos los derechos reservados</p>
+    </footer>
+
+    <script>
+        // Generar rayos decorativos
+        const overlay = document.getElementById('electricOverlay');
+        for (let i = 0; i < 15; i++) {
+            const bolt = document.createElement('div');
+            bolt.className = 'bolt';
+            bolt.innerHTML = '⚡';
+            bolt.style.left = `${Math.random() * 100}%`;
+            bolt.style.top = `${Math.random() * 100}%`;
+            bolt.style.animationDelay = `${Math.random() * 5}s`;
+            overlay.appendChild(bolt);
+        }
+        
+        // Navegación entre secciones
+        document.querySelectorAll('.concept-button').forEach(button => {
+            button.addEventListener('click', function() {
+                const targetId = this.getAttribute('data-target');
+                
+                // Ocultar todas las secciones
+                document.querySelectorAll('.content-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                
+                // Mostrar la sección seleccionada
+                document.getElementById(targetId).classList.add('active');
+                
+                // Desplazarse suavemente a la sección
+                document.getElementById(targetId).scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+        
+        // Botones de cierre
+        document.querySelectorAll('.close-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.parentElement.classList.remove('active');
+            });
+        });
+        
+        // Calculadora de potencia en CA
+        document.getElementById('calcular-potencia').addEventListener('click', function() {
+            const tension = parseFloat(document.getElementById('tension-ca').value);
+            const corriente = parseFloat(document.getElementById('corriente-ca').value);
+            const factorPotencia = parseFloat(document.getElementById('factor-potencia').value);
+            
+            if (isNaN(tension) || isNaN(corriente) || isNaN(factorPotencia)) {
+                document.getElementById('resultado-potencia').textContent = 'Por favor, ingresa valores válidos en todos los campos.';
+                return;
+            }
+            
+            const potenciaAparente = tension * corriente;
+            const potenciaActiva = potenciaAparente * factorPotencia;
+            const potenciaReactiva = potenciaAparente * Math.sqrt(1 - Math.pow(factorPotencia, 2));
+            
+            const resultado = `
+                Potencia Aparente (S): ${potenciaAparente.toFixed(2)} VA<br>
+                Potencia Activa (P): ${potenciaActiva.toFixed(2)} W<br>
+                Potencia Reactiva (Q): ${potenciaReactiva.toFixed(2)} VAR
+            `;
+            
+            document.getElementById('resultado-potencia').innerHTML = resultado;
+        });
+        
+        // Calculadora de caída de tensión
+        document.getElementById('calcular-caida').addEventListener('click', function() {
+            const corriente = parseFloat(document.getElementById('corriente-caida').value);
+            const resistencia = parseFloat(document.getElementById('resistencia-caida').value);
+            const longitud = parseFloat(document.getElementById('longitud-caida').value);
+            
+            if (isNaN(corriente) || isNaN(resistencia) || isNaN(longitud)) {
+                document.getElementById('resultado-caida').textContent = 'Por favor, ingresa valores válidos en todos los campos.';
+                return;
+            }
+            
+            const caidaTension = corriente * resistencia * longitud * 2;
+            const porcentajeCaida = (caidaTension / 220) * 100;
+            
+            let recomendacion = '';
+            if (porcentajeCaida > 5) {
+                recomendacion = '¡Atención! La caída de tensión supera el 5%. Considera usar un cable de mayor sección.';
+            } else {
+                recomendacion = 'La caída de tensión está dentro de los límites aceptables.';
+            }
+            
+            const resultado = `
+                Caída de tensión: ${caidaTension.toFixed(2)} V<br>
+                Porcentaje de caída: ${porcentajeCaida.toFixed(2)} %<br>
+                ${recomendacion}
+            `;
+            
+            document.getElementById('resultado-caida').innerHTML = resultado;
+        });
+        
+        // Actividad de portalamparas
+        document.getElementById('check-portalampara').addEventListener('click', function() {
+            const answers = {
+                portalampara1: 'rosca',
+                portalampara2: 'bayoneta',
+                portalampara3: 'fluorescente'
+            };
+            
+            let correct = 0;
+            let total = 0;
+            
+            for (let name in answers) {
+                const selected = document.querySelector(`input[name="${name}"]:checked`);
+                if (selected && selected.value === answers[name]) {
+                    correct++;
+                }
+                total++;
+            }
+            
+            const feedback = document.getElementById('portalampara-feedback');
+            feedback.textContent = `Tienes ${correct} de ${total} respuestas correctas.`;
+            feedback.style.color = correct === total ? 'green' : 'orange';
+        });
+        
+        // Actividad de corriente alterna
+        document.getElementById('check-ca').addEventListener('click', function() {
+            const answers = {
+                ca1: 'CC',
+                ca2: 'CA',
+                ca3: 'CC',
+                ca4: 'CA'
+            };
+            
+            let correct = 0;
+            let total = 0;
+            
+            for (let id in answers) {
+                const input = document.getElementById(id);
+                if (input.value.toUpperCase() === answers[id]) {
+                    correct++;
+                    input.style.backgroundColor = '#d4edda';
+                } else {
+                    input.style.backgroundColor = '#f8d7da';
+                }
+                total++;
+            }
+            
+            const feedback = document.getElementById('ca-feedback');
+            feedback.textContent = `Tienes ${correct} de ${total} respuestas correctas.`;
+            feedback.style.color = correct === total ? 'green' : 'orange';
+        });
+        
+        // Actividad de riesgos eléctricos
+        document.getElementById('check-risks').addEventListener('click', function() {
+            const risks = {
+                risk1: true,
+                risk2: true,
+                risk3: true,
+                risk4: false
+            };
+            
+            let correct = 0;
+            let total = 0;
+            
+            for (let id in risks) {
+                const checkbox = document.getElementById(id);
+                if (checkbox.checked === risks[id]) {
+                    correct++;
+                }
+                total++;
+            }
+            
+            const feedback = document.getElementById('risk-feedback');
+            feedback.textContent = `Tienes ${correct} de ${total} respuestas correctas.`;
+            feedback.style.color = correct === total ? 'green' : 'orange';
+        });
+        
+        // Actividad de selección de cables
+        document.getElementById('check-cables').addEventListener('click', function() {
+            const answers = {
+                cable1: 'unipolar',
+                cable2: 'flexible',
+                cable3: 'multipolar'
+            };
+            
+            let correct = 0;
+            let total = 0;
+            
+            for (let id in answers) {
+                const select = document.getElementById(id);
+                if (select.value === answers[id]) {
+                    correct++;
+                    select.style.backgroundColor = '#d4edda';
+                } else {
+                    select.style.backgroundColor = '#f8d7da';
+                }
+                total++;
+            }
+            
+            const feedback = document.getElementById('cables-feedback');
+            feedback.textContent = `Tienes ${correct} de ${total} respuestas correctas.`;
+            feedback.style.color = correct === total ? 'green' : 'orange';
+        });
+        
+        // Juego de memoria para cables
+        const memoryCards = [
+            { type: 'unipolar', content: 'Unipolar', match: 'Un solo conductor' },
+            { type: 'unipolar', content: 'Un solo conductor', match: 'Unipolar' },
+            { type: 'multipolar', content: 'Multipolar', match: 'Varios conductores' },
+            { type: 'multipolar', content: 'Varios conductores', match: 'Multipolar' },
+            { type: 'flexible', content: 'Flexible', match: 'Muchos hilos finos' },
+            { type: 'flexible', content: 'Muchos hilos finos', match: 'Flexible' },
+            { type: 'rigido', content: 'Rígido', match: 'Hilos gruesos' },
+            { type: 'rigido', content: 'Hilos gruesos', match: 'Rígido' }
+        ];
+        
+        let flippedCards = [];
+        let matchedPairs = 0;
+        
+        function initializeMemoryGame() {
+            const gameContainer = document.getElementById('memory-game');
+            gameContainer.innerHTML = '';
+            flippedCards = [];
+            matchedPairs = 0;
+            
+            // Mezclar las cartas
+            const shuffledCards = [...memoryCards].sort(() => Math.random() - 0.5);
+            
+            shuffledCards.forEach((card, index) => {
+                const cardElement = document.createElement('div');
+                cardElement.className = 'memory-card';
+                cardElement.dataset.type = card.type;
+                cardElement.dataset.index = index;
+                
+                const front = document.createElement('div');
+                front.className = 'front';
+                front.textContent = '?';
+                
+                const back = document.createElement('div');
+                back.className = 'back';
+                back.textContent = card.content;
+                
+                cardElement.appendChild(front);
+                cardElement.appendChild(back);
+                
+                cardElement.addEventListener('click', flipCard);
+                gameContainer.appendChild(cardElement);
+            });
+            
+            document.getElementById('memory-feedback').textContent = '';
+        }
+        
+        function flipCard() {
+            if (flippedCards.length < 2 && !this.classList.contains('flipped')) {
+                this.classList.add('flipped');
+                flippedCards.push(this);
+                
+                if (flippedCards.length === 2) {
+                    checkForMatch();
+                }
+            }
+        }
+        
+        function checkForMatch() {
+            const [card1, card2] = flippedCards;
+            const isMatch = card1.dataset.type === card2.dataset.type;
+            
+            if (isMatch) {
+                matchedPairs++;
+                flippedCards = [];
+                
+                if (matchedPairs === memoryCards.length / 2) {
+                    document.getElementById('memory-feedback').textContent = '¡Felicidades! Has encontrado todas las parejas.';
+                    document.getElementById('memory-feedback').style.color = 'green';
+                }
+            } else {
+                setTimeout(() => {
+                    card1.classList.remove('flipped');
+                    card2.classList.remove('flipped');
+                    flippedCards = [];
+                }, 1000);
+            }
+        }
+        
+        document.getElementById('reset-memory').addEventListener('click', initializeMemoryGame);
+        
+        // Inicializar el juego de memoria
+        initializeMemoryGame();
+        
+        // Verificar crucigrama
+        document.getElementById('check-crossword').addEventListener('click', function() {
+            const solution = {
+                0: 'F', 1: 'I', 2: 'L', 3: 'A', 4: 'M', 5: 'E', 6: 'N', 7: 'T', 8: 'O',
+                10: 'B', 11: 'U', 12: 'L', 13: 'B', 14: 'O',
+                20: 'B', 21: 'A', 22: 'S', 23: 'E',
+                1: 'I', 6: 'N', 11: 'E', 16: 'R', 21: 'T', 22: 'E', 23: 'S',
+                2: 'L', 7: 'S', 12: 'O', 17: 'P', 22: 'O', 23: 'R', 24: 'T'
+            };
+            
+            let correct = true;
+            for (let cell in solution) {
+                const input = document.querySelector(`input[data-cell="${cell}"]`);
+                if (input.value.toUpperCase() !== solution[cell]) {
+                    input.style.backgroundColor = '#f8d7da';
+                    correct = false;
+                } else {
+                    input.style.backgroundColor = '#d4edda';
+                }
+            }
+            
+            const feedback = document.getElementById('crossword-feedback');
+            if (correct) {
+                feedback.textContent = '¡Felicidades! Has completado correctamente el crucigrama.';
+                feedback.style.color = 'green';
+            } else {
+                feedback.textContent = 'Algunas respuestas son incorrectas. Revisa las pistas.';
+                feedback.style.color = 'orange';
+            }
+        });
+        
+        // Imprimir crucigrama
+        document.getElementById('print-crossword').addEventListener('click', function() {
+            window.print();
+        });
+        
+        // Actividad de interruptores
+        document.getElementById('check-interruptor').addEventListener('click', function() {
+            const answers = {
+                q1: 'simple',
+                q2: 'conmutacion',
+                q3: 'simple'
+            };
+            
+            let correct = 0;
+            let total = 0;
+            
+            for (let name in answers) {
+                const selected = document.querySelector(`input[name="${name}"]:checked`);
+                if (selected && selected.value === answers[name]) {
+                    correct++;
+                }
+                total++;
+            }
+            
+            const feedback = document.getElementById('interruptor-feedback');
+            feedback.textContent = `Tienes ${correct} de ${total} respuestas correctas.`;
+            feedback.style.color = correct === total ? 'green' : 'orange';
+        });
+        
+        // Actividad de protección eléctrica
+        const protectionButtons = document.querySelectorAll('[data-answer]');
+        const protectionFeedback = document.getElementById('protection-feedback');
+        
+        protectionButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const answer = this.getAttribute('data-answer');
+                
+                if (answer === 'fusible') {
+                    protectionFeedback.textContent = '¡Correcto! El fusible es un elemento de protección importante que falta en esta instalación.';
+                    protectionFeedback.style.color = 'green';
+                } else {
+                    protectionFeedback.textContent = 'Incorrecto. El elemento que falta es el fusible, que protege contra sobrecargas.';
+                    protectionFeedback.style.color = 'red';
+                }
+            });
+        });
+        
+        // Simulador de corriente alterna
+        const startAC = document.getElementById('start-ac');
+        const stopAC = document.getElementById('stop-ac');
+        const acCanvas = document.getElementById('ac-canvas');
+        const ctx = acCanvas.getContext('2d');
+        
+        let animationId;
+        let time = 0;
+        
+        function drawACWave() {
+            ctx.clearRect(0, 0, acCanvas.width, acCanvas.height);
+            
+            // Dibujar eje horizontal
+            ctx.beginPath();
+            ctx.moveTo(0, acCanvas.height / 2);
+            ctx.lineTo(acCanvas.width, acCanvas.height / 2);
+            ctx.strokeStyle = '#999';
+            ctx.stroke();
+            
+            // Dibujar onda sinusoidal
+            ctx.beginPath();
+            ctx.moveTo(0, acCanvas.height / 2);
+            
+            for (let x = 0; x < acCanvas.width; x++) {
+                const y = acCanvas.height / 2 + Math.sin((x * 0.05) + time) * 50;
+                ctx.lineTo(x, y);
+            }
+            
+            ctx.strokeStyle = '#283593';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            time += 0.1;
+            animationId = requestAnimationFrame(drawACWave);
+        }
+        
+        startAC.addEventListener('click', function() {
+            if (!animationId) {
+                drawACWave();
+            }
+        });
+        
+        stopAC.addEventListener('click', function() {
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+                animationId = null;
+            }
+        });
+        
+        // Inicializar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            // No mostrar ninguna sección al inicio
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+        });
+    </script>
+</body>
+</html>
